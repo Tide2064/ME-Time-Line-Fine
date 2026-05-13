@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>记录此刻 - 时光手札</title>
+    <!-- 引入文艺风格字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=ZCOOL+XiaoWei&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== 基础变量与重置 ==================== */
+        :root {
+            /* 浪漫暖色调配色 */
+            --bg-primary: #fdf6f0;
+            --bg-secondary: #f8ece0;
+            --bg-card: rgba(255, 252, 248, 0.92);
+            --accent-rose: #d4847c;
+            --accent-rose-light: #e8b4b0;
+            --accent-gold: #c9a96e;
+            --accent-gold-light: #e0c99a;
+            --text-primary: #4a3f35;
+            --text-secondary: #7d6e5f;
+            --text-muted: #a89b8c;
+            --border-light: rgba(196, 168, 140, 0.3);
+            --shadow-soft: 0 8px 32px rgba(139, 115, 85, 0.12);
+            --shadow-glow: 0 4px 20px rgba(212, 132, 124, 0.15);
+            --font-serif: 'Noto Serif SC', 'Songti SC', serif;
+            --font-display: 'ZCOOL XiaoWei', serif;
+            --font-hand: 'Caveat', cursive;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ==================== 背景装饰 ==================== */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* 柔和渐变背景 */
+        .bg-decoration::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(ellipse at 20% 30%, rgba(232, 180, 176, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(201, 169, 110, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(253, 246, 240, 0.8) 0%, transparent 70%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-1deg); }
+        }
+
+        /* 飘落的花瓣装饰 */
+        .petal {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, var(--accent-rose-light), transparent);
+            border-radius: 50% 0 50% 50%;
+            opacity: 0.4;
+            animation: petalFall linear infinite;
+        }
+
+        .petal:nth-child(1) { left: 10%; animation-duration: 12s; animation-delay: 0s; }
+        .petal:nth-child(2) { left: 25%; animation-duration: 15s; animation-delay: 2s; width: 8px; height: 8px; }
+        .petal:nth-child(3) { left: 40%; animation-duration: 10s; animation-delay: 4s; }
+        .petal:nth-child(4) { left: 55%; animation-duration: 14s; animation-delay: 1s; width: 10px; height: 10px; }
+        .petal:nth-child(5) { left: 70%; animation-duration: 11s; animation-delay: 3s; }
+        .petal:nth-child(6) { left: 85%; animation-duration: 13s; animation-delay: 5s; width: 6px; height: 6px; }
+        .petal:nth-child(7) { left: 15%; animation-duration: 16s; animation-delay: 6s; }
+        .petal:nth-child(8) { left: 60%; animation-duration: 9s; animation-delay: 7s; width: 9px; height: 9px; }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% {
+                transform: translateY(100vh) rotate(720deg) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* ==================== 主容器 ==================== */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== 顶部导航 ==================== */
+        .nav-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            position: relative;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(212, 132, 124, 0.1);
+            color: var(--accent-rose);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-rose);
+            color: white;
+        }
+
+        .nav-title {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            letter-spacing: 4px;
+        }
+
+        .nav-spacer {
+            width: 44px;
+        }
+
+        /* ==================== 新建记录区 ==================== */
+        .create-section {
+            padding: 0 20px 40px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .create-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-light);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .create-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-rose-light), var(--accent-gold), var(--accent-rose-light));
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .form-label .label-icon {
+            margin-right: 6px;
+            font-size: 1rem;
+        }
+
+        /* 时间输入 */
+        .datetime-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.6);
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .datetime-input:focus {
+            border-color: var(--accent-rose-light);
+            box-shadow: 0 0 0 3px rgba(212, 132, 124, 0.1);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* 事件标题输入 */
+        .event-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.6);
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .event-input:focus {
+            border-color: var(--accent-rose-light);
+            box-shadow: 0 0 0 3px rgba(212, 132, 124, 0.1);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .event-input::placeholder {
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        /* 图片上传区域 */
+        .image-upload-container {
+            width: 100%;
+        }
+
+        .image-upload-area {
+            width: 100%;
+            min-height: 100px;
+            border: 2px dashed var(--border-light);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.4);
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .image-upload-area:hover {
+            border-color: var(--accent-rose-light);
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .image-upload-area.has-images {
+            border-style: solid;
+            border-color: var(--accent-gold-light);
+            min-height: 60px;
+        }
+
+        .upload-placeholder {
+            text-align: center;
+            color: var(--text-muted);
+            transition: opacity 0.3s ease;
+        }
+
+        .upload-placeholder .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .upload-placeholder .upload-text {
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .upload-placeholder .upload-hint {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        /* 图片预览网格 */
+        .images-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .image-preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        .image-preview-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(212, 132, 124, 0.2);
+            border-color: var(--accent-rose-light);
+        }
+
+        .image-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--accent-rose);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-preview-item:hover .image-remove-btn {
+            opacity: 1;
+        }
+
+        .image-remove-btn:hover {
+            background: var(--accent-rose);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* 添加更多图片按钮 */
+        .add-more-images {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 2px dashed var(--border-light);
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+        .add-more-images:hover {
+            border-color: var(--accent-rose-light);
+            background: rgba(212, 132, 124, 0.1);
+            color: var(--accent-rose);
+        }
+
+        .add-more-images .add-icon {
+            font-size: 1.5rem;
+            margin-bottom: 2px;
+        }
+
+        /* 感想文本域 */
+        .thoughts-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px 16px;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.6);
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            outline: none;
+            resize: vertical;
+            transition: all 0.3s ease;
+            line-height: 1.8;
+        }
+
+        .thoughts-textarea:focus {
+            border-color: var(--accent-rose-light);
+            box-shadow: 0 0 0 3px rgba(212, 132, 124, 0.1);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .thoughts-textarea::placeholder {
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        /* UI类型选择器 */
+        .ui-type-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+        }
+
+        .ui-type-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid transparent;
+        }
+
+        .ui-type-option:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .ui-type-option.selected {
+            border-color: var(--accent-rose);
+            background: rgba(212, 132, 124, 0.1);
+            box-shadow: 0 4px 12px rgba(212, 132, 124, 0.2);
+        }
+
+        .ui-type-preview {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ui-type-name {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .ui-type-option.selected .ui-type-name {
+            color: var(--accent-rose);
+            font-weight: 500;
+        }
+
+        /* UI类型预览样式 */
+        .preview-default {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-rose), var(--accent-gold));
+            border: 3px solid var(--bg-primary);
+            box-shadow: 0 0 0 2px var(--accent-rose-light);
+        }
+
+        .preview-diamond {
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            transform: rotate(45deg);
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .preview-star {
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
+
+        .preview-heart {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #e91e63, #c2185b);
+            clip-path: path('M10 18l-1.2-1.1C4.5 13 2 10.5 2 7.5 2 5 4 3 6.5 3c1.5 0 2.8.7 3.5 1.7C10.7 3.7 12 3 13.5 3 16 3 18 5 18 7.5c0 3-2.5 5.5-6.8 9.4L10 18z');
+        }
+
+        .preview-square {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+
+        .preview-hexagon {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #1abc9c, #16a085);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+
+        .preview-moon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: transparent;
+            box-shadow: inset -6px -2px 0 1px #3498db;
+        }
+
+        .preview-flower {
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            clip-path: polygon(50% 0%, 80% 10%, 100% 35%, 100% 70%, 80% 90%, 50% 100%, 20% 90%, 0% 70%, 0% 35%, 20% 10%);
+        }
+
+        .preview-lightning {
+            width: 18px;
+            height: 22px;
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            clip-path: polygon(60% 0%, 100% 0%, 60% 40%, 80% 40%, 20% 100%, 40% 40%, 20% 40%, 40% 0%);
+        }
+
+        /* 保存按钮 */
+        .save-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent-rose), var(--accent-rose-light));
+            color: white;
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            letter-spacing: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 132, 124, 0.3);
+        }
+
+        .save-btn:active {
+            transform: translateY(0);
+        }
+
+        .save-btn .btn-shine {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .save-btn:hover .btn-shine {
+            left: 100%;
+        }
+
+        /* ==================== 提示消息 ==================== */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--accent-rose), var(--accent-rose-light));
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            box-shadow: var(--shadow-glow);
+            z-index: 1001;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* ==================== 响应式适配 ==================== */
+        @media (max-width: 480px) {
+            .nav-title {
+                font-size: 1.2rem;
+                letter-spacing: 3px;
+            }
+
+            .create-card {
+                padding: 18px;
+            }
+        }
+
+        /* ==================== 滚动条美化 ==================== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-rose-light);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-rose);
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="app-container">
+        <!-- 顶部导航 -->
+        <nav class="nav-header">
+            <button class="back-btn" onclick="window.location.href='index.html'">&#8592;</button>
+            <span class="nav-title">记录此刻</span>
+            <div class="nav-spacer"></div>
+        </nav>
+
+        <!-- 新建记录区 -->
+        <section class="create-section">
+            <div class="create-card">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">&#9200;</span>时刻
+                    </label>
+                    <input type="datetime-local" class="datetime-input" id="datetimeInput">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">&#10047;</span>事件
+                    </label>
+                    <input type="text" class="event-input" id="eventInput" placeholder="这一刻发生了什么...">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">&#127912;</span>标记样式
+                    </label>
+                    <div class="ui-type-selector" id="uiTypeSelector">
+                        <div class="ui-type-option selected" data-type="">
+                            <div class="ui-type-preview">
+                                <div class="preview-default"></div>
+                            </div>
+                            <span class="ui-type-name">默认</span>
+                        </div>
+                        <div class="ui-type-option" data-type="type-diamond">
+                            <div class="ui-type-preview">
+                                <div class="preview-diamond"></div>
+                            </div>
+                            <span class="ui-type-name">重要</span>
+                        </div>
+                        <div class="ui-type-option" data-type="type-star">
+                            <div class="ui-type-preview">
+                                <div class="preview-star"></div>
+                            </div>
+                            <span class="ui-type-name">特别</span>
+                        </div>
+                        <div class="ui-type-option" data-type="type-heart">
+                            <div class="ui-type-preview">
+                                <div class="preview-heart"></div>
+                            </div>
+                            <span class="ui-type-name">浪漫</span>
+                        </div>
+                        <div class="ui-type-option" data-type="type-square">
+                            <div class="ui-type-preview">
+                                <div class="preview-square"></div>
+                            </div>
+                            <span class="ui-type-name">里程碑</span>
+                        </div>
+                        <div class="ui-type-option" data-type="type-hexagon">
+                            <div class="ui-type-preview">
+                                <div class="preview-hexagon"></div>
+                            </div>
+                            <span class="ui-type-name">探索</span>
+                        </div>
+                        <div class="ui-type-option" data-type="type-moon">
+                            <div class="ui-type-preview">
+                                <div class="preview-moon"></div>
+                            </div>
+                            <span class="ui-type-name">夜晚</span>
+                        </div>
+                        <div class="ui-type-option" data-type="type-flower">
+                            <div class="ui-type-preview">
+                                <div class="preview-flower"></div>
+                            </div>
+                            <span class="ui-type-name">美好</span>
+                        </div>
+                        <div class="ui-type-option" data-type="type-lightning">
+                            <div class="ui-type-preview">
+                                <div class="preview-lightning"></div>
+                            </div>
+                            <span class="ui-type-name">灵感</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">&#128247;</span>图片
+                    </label>
+                    <div class="image-upload-container">
+                        <div class="images-preview-grid" id="imagesPreviewGrid" style="display: none;"></div>
+                        <div class="image-upload-area" id="imageUploadArea">
+                            <div class="upload-placeholder">
+                                <span class="upload-icon">&#128247;</span>
+                                <span class="upload-text">点击或拖拽上传图片</span>
+                                <span class="upload-hint">支持多张图片</span>
+                            </div>
+                        </div>
+                        <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">&#9997;</span>感想
+                    </label>
+                    <textarea class="thoughts-textarea" id="thoughtsInput" placeholder="写下此刻的心情与感悟..."></textarea>
+                </div>
+
+                <button class="save-btn" id="saveBtn">
+                    <span class="btn-shine"></span>
+                    &#10084; 保存此刻
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ==================== 数据管理 ====================
+        const API_BASE = '';
+
+        /**
+         * 保存记录到服务器
+         * @param {Object} record 记录对象
+         * @returns {Promise<boolean>} 是否保存成功
+         */
+        async function saveRecord(record) {
+            try {
+                const response = await fetch(`${API_BASE}/api/save`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(record)
+                });
+                const result = await response.json();
+                return result.success;
+            } catch (e) {
+                console.error('保存数据失败:', e);
+                return false;
+            }
+        }
+
+        /**
+         * 导出数据为JSON文件
+         */
+        async function exportToJSON() {
+            try {
+                const response = await fetch(`${API_BASE}/api/data`);
+                const records = await response.json();
+                const dataStr = JSON.stringify(records, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `时光手札_${new Date().toLocaleDateString().replace(/\//g, '-')}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                console.error('导出数据失败:', e);
+            }
+        }
+
+        // ==================== DOM 元素 ====================
+        const datetimeInput = document.getElementById('datetimeInput');
+        const eventInput = document.getElementById('eventInput');
+        const imageInput = document.getElementById('imageInput');
+        const imageUploadArea = document.getElementById('imageUploadArea');
+        const imagesPreviewGrid = document.getElementById('imagesPreviewGrid');
+        const thoughtsInput = document.getElementById('thoughtsInput');
+        const saveBtn = document.getElementById('saveBtn');
+        const toast = document.getElementById('toast');
+        const uiTypeSelector = document.getElementById('uiTypeSelector');
+
+        // 当前选中的图片文件数组和UI类型
+        let currentImageFiles = [];
+        let selectedUIType = '';
+
+        // ==================== 初始化 ====================
+        // 设置默认时间为当前时间
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        datetimeInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+
+        // ==================== 事件监听 ====================
+        // 图片上传区域点击
+        imageUploadArea.addEventListener('click', (e) => {
+            // 如果点击的是添加更多按钮
+            if (e.target.closest('.add-more-images')) {
+                imageInput.click();
+                return;
+            }
+            // 如果已经有图片，点击上传区域也添加更多
+            imageInput.click();
+        });
+
+        // 图片选择变化
+        imageInput.addEventListener('change', handleImageSelect);
+
+        // 拖拽上传
+        imageUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            imageUploadArea.style.borderColor = 'var(--accent-rose)';
+        });
+
+        imageUploadArea.addEventListener('dragleave', () => {
+            imageUploadArea.style.borderColor = '';
+        });
+
+        imageUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            imageUploadArea.style.borderColor = '';
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            if (files.length > 0) {
+                files.forEach(file => handleImageFile(file));
+            }
+        });
+
+        // 图片预览网格点击事件（删除图片）
+        imagesPreviewGrid.addEventListener('click', (e) => {
+            const removeBtn = e.target.closest('.image-remove-btn');
+            if (removeBtn) {
+                e.stopPropagation();
+                const index = parseInt(removeBtn.dataset.index);
+                removeImage(index);
+            }
+        });
+
+        // UI类型选择
+        uiTypeSelector.addEventListener('click', (e) => {
+            const option = e.target.closest('.ui-type-option');
+            if (!option) return;
+
+            // 移除所有选中状态
+            uiTypeSelector.querySelectorAll('.ui-type-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // 添加选中状态
+            option.classList.add('selected');
+            selectedUIType = option.dataset.type;
+        });
+
+        // 保存按钮
+        saveBtn.addEventListener('click', handleSave);
+
+        // ==================== 函数定义 ====================
+
+        /**
+         * 处理图片选择
+         */
+        function handleImageSelect(e) {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) {
+                files.forEach(file => handleImageFile(file));
+            }
+            // 清空input，允许重复选择相同文件
+            imageInput.value = '';
+        }
+
+        /**
+         * 处理图片文件
+         * @param {File} file 图片文件
+         */
+        function handleImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast('请选择图片文件');
+                return;
+            }
+
+            // 保存文件对象用于后续上传
+            currentImageFiles.push(file);
+            updateImagesPreview();
+        }
+
+        /**
+         * 更新图片预览显示
+         */
+        function updateImagesPreview() {
+            if (currentImageFiles.length === 0) {
+                imagesPreviewGrid.style.display = 'none';
+                imageUploadArea.classList.remove('has-images');
+                return;
+            }
+
+            imagesPreviewGrid.style.display = 'grid';
+            imageUploadArea.classList.add('has-images');
+
+            // 构建预览HTML - 使用Object URL预览
+            let html = '';
+            currentImageFiles.forEach((file, index) => {
+                const objectUrl = URL.createObjectURL(file);
+                html += `
+                    <div class="image-preview-item">
+                        <img src="${objectUrl}" alt="图片${index + 1}">
+                        <button class="image-remove-btn" data-index="${index}">&#10005;</button>
+                    </div>
+                `;
+            });
+
+            // 添加"添加更多"按钮
+            html += `
+                <div class="add-more-images" onclick="event.stopPropagation(); document.getElementById('imageInput').click();">
+                    <span class="add-icon">+</span>
+                    <span>添加</span>
+                </div>
+            `;
+
+            imagesPreviewGrid.innerHTML = html;
+        }
+
+        /**
+         * 删除指定索引的图片
+         * @param {number} index 图片索引
+         */
+        function removeImage(index) {
+            if (index >= 0 && index < currentImageFiles.length) {
+                currentImageFiles.splice(index, 1);
+                updateImagesPreview();
+            }
+        }
+
+        /**
+         * 将文件转换为Base64
+         * @param {File} file 图片文件
+         * @returns {Promise<string>} Base64字符串
+         */
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /**
+         * 处理保存
+         */
+        async function handleSave() {
+            const datetime = datetimeInput.value;
+            const event = eventInput.value.trim();
+            const thoughts = thoughtsInput.value.trim();
+
+            if (!datetime) {
+                showToast('请选择时刻');
+                return;
+            }
+
+            if (!event) {
+                showToast('请填写事件');
+                return;
+            }
+
+            const record = {
+                id: Date.now(),
+                datetime: datetime,
+                event: event,
+                images: currentImagesData,
+                thoughts: thoughts,
+                uiType: selectedUIType,
+                createdAt: new Date().toISOString()
+            };
+
+            // 显示保存中提示
+            showToast('正在保存...');
+
+            // 保存到服务器
+            const success = await saveRecord(record);
+
+            if (success) {
+                showToast('已保存到时光手札');
+
+                // 延迟返回主页
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 800);
+            } else {
+                showToast('保存失败，请重试');
+            }
+        }
+
+        /**
+         * 显示提示消息
+         * @param {string} message 消息内容
+         */
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>

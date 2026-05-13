@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>时光手札 - 记录每一个珍贵瞬间</title>
+    <!-- 引入文艺风格字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=ZCOOL+XiaoWei&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== 基础变量与重置 ==================== */
+        :root {
+            /* 浪漫暖色调配色 */
+            --bg-primary: #fdf6f0;
+            --bg-secondary: #f8ece0;
+            --bg-card: rgba(255, 252, 248, 0.92);
+            --accent-rose: #d4847c;
+            --accent-rose-light: #e8b4b0;
+            --accent-gold: #c9a96e;
+            --accent-gold-light: #e0c99a;
+            --text-primary: #4a3f35;
+            --text-secondary: #7d6e5f;
+            --text-muted: #a89b8c;
+            --border-light: rgba(196, 168, 140, 0.3);
+            --shadow-soft: 0 8px 32px rgba(139, 115, 85, 0.12);
+            --shadow-glow: 0 4px 20px rgba(212, 132, 124, 0.15);
+            --font-serif: 'Noto Serif SC', 'Songti SC', serif;
+            --font-display: 'ZCOOL XiaoWei', serif;
+            --font-hand: 'Caveat', cursive;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ==================== 背景装饰 ==================== */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* 柔和渐变背景 */
+        .bg-decoration::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(ellipse at 20% 30%, rgba(232, 180, 176, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(201, 169, 110, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(253, 246, 240, 0.8) 0%, transparent 70%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-1deg); }
+        }
+
+        /* 飘落的花瓣装饰 */
+        .petal {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, var(--accent-rose-light), transparent);
+            border-radius: 50% 0 50% 50%;
+            opacity: 0.4;
+            animation: petalFall linear infinite;
+        }
+
+        .petal:nth-child(1) { left: 10%; animation-duration: 12s; animation-delay: 0s; }
+        .petal:nth-child(2) { left: 25%; animation-duration: 15s; animation-delay: 2s; width: 8px; height: 8px; }
+        .petal:nth-child(3) { left: 40%; animation-duration: 10s; animation-delay: 4s; }
+        .petal:nth-child(4) { left: 55%; animation-duration: 14s; animation-delay: 1s; width: 10px; height: 10px; }
+        .petal:nth-child(5) { left: 70%; animation-duration: 11s; animation-delay: 3s; }
+        .petal:nth-child(6) { left: 85%; animation-duration: 13s; animation-delay: 5s; width: 6px; height: 6px; }
+        .petal:nth-child(7) { left: 15%; animation-duration: 16s; animation-delay: 6s; }
+        .petal:nth-child(8) { left: 60%; animation-duration: 9s; animation-delay: 7s; width: 9px; height: 9px; }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% {
+                transform: translateY(100vh) rotate(720deg) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* ==================== 主容器 ==================== */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 100px;
+        }
+
+        /* ==================== 顶部标题区 ==================== */
+        .header {
+            text-align: center;
+            padding: 30px 20px 20px;
+            position: relative;
+        }
+
+        .header-title {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            color: var(--text-primary);
+            letter-spacing: 8px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .header-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-rose), transparent);
+        }
+
+        .header-subtitle {
+            font-family: var(--font-hand);
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-top: 16px;
+            letter-spacing: 2px;
+        }
+
+        /* ==================== 时间线主轴区域 ==================== */
+        .timeline-main {
+            flex: 1;
+            padding: 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 时间线容器 - 从下到上 */
+        .timeline-vertical {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            padding-bottom: 40px;
+        }
+
+        /* 中央竖线 */
+        .timeline-vertical::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg,
+                var(--accent-rose-light) 0%,
+                var(--accent-gold-light) 50%,
+                var(--accent-rose-light) 100%);
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(212, 132, 124, 0.2);
+        }
+
+        /* 时间线节点容器 */
+        .timeline-node {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            margin: 16px 0;
+            animation: nodeAppear 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        @keyframes nodeAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* 奇数节点 - 内容在左，节点在中，时间在右 */
+        .timeline-node:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-node:nth-child(odd) .node-content {
+            margin-right: 20px;
+            text-align: right;
+        }
+
+        .timeline-node:nth-child(odd) .node-time {
+            margin-left: 20px;
+            text-align: left;
+        }
+
+        /* 偶数节点 - 时间在左，节点在中，内容在右 */
+        .timeline-node:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-node:nth-child(even) .node-content {
+            margin-left: 20px;
+            text-align: left;
+        }
+
+        .timeline-node:nth-child(even) .node-time {
+            margin-right: 20px;
+            text-align: right;
+        }
+
+        /* 节点圆点 - 基础样式 */
+        .node-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-rose), var(--accent-gold));
+            border: 4px solid var(--bg-primary);
+            box-shadow: 0 0 0 3px var(--accent-rose-light), 0 4px 12px rgba(212, 132, 124, 0.3);
+            z-index: 2;
+            flex-shrink: 0;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .node-dot:hover {
+            transform: scale(1.3);
+            box-shadow: 0 0 0 4px var(--accent-rose-light), 0 6px 20px rgba(212, 132, 124, 0.5);
+        }
+
+        .node-dot::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        /* 节点类型 1: 钻石型 - 重要事件 */
+        .node-dot.type-diamond {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            transform: rotate(45deg);
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3), 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .node-dot.type-diamond:hover {
+            transform: rotate(45deg) scale(1.3);
+            box-shadow: 0 0 0 5px rgba(231, 76, 60, 0.4), 0 6px 25px rgba(231, 76, 60, 0.6);
+        }
+
+        .node-dot.type-diamond::after {
+            width: 6px;
+            height: 6px;
+            border-radius: 2px;
+        }
+
+        /* 节点类型 2: 星型 - 特别时刻 */
+        .node-dot.type-star {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            border: none;
+            box-shadow: 0 0 15px rgba(243, 156, 18, 0.5);
+        }
+
+        .node-dot.type-star:hover {
+            transform: scale(1.4) rotate(15deg);
+            filter: drop-shadow(0 0 20px rgba(243, 156, 18, 0.8));
+        }
+
+        .node-dot.type-star::after {
+            display: none;
+        }
+
+        /* 节点类型 3: 心型 - 浪漫时刻 */
+        .node-dot.type-heart {
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, #e91e63, #c2185b);
+            clip-path: path('M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
+            border: none;
+            box-shadow: 0 0 15px rgba(233, 30, 99, 0.4);
+        }
+
+        .node-dot.type-heart:hover {
+            transform: scale(1.3);
+            filter: drop-shadow(0 0 20px rgba(233, 30, 99, 0.7));
+            animation: heartbeat 1s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1.3); }
+            50% { transform: scale(1.5); }
+        }
+
+        .node-dot.type-heart::after {
+            display: none;
+        }
+
+        /* 节点类型 4: 方形 - 里程碑 */
+        .node-dot.type-square {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.3), 0 4px 12px rgba(155, 89, 182, 0.4);
+        }
+
+        .node-dot.type-square:hover {
+            transform: scale(1.3) rotate(10deg);
+            box-shadow: 0 0 0 5px rgba(155, 89, 182, 0.4), 0 6px 20px rgba(155, 89, 182, 0.6);
+        }
+
+        /* 节点类型 5: 六边形 - 旅行/探索 */
+        .node-dot.type-hexagon {
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, #1abc9c, #16a085);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            border: none;
+            box-shadow: 0 0 15px rgba(26, 188, 156, 0.4);
+        }
+
+        .node-dot.type-hexagon:hover {
+            transform: scale(1.3);
+            filter: drop-shadow(0 0 20px rgba(26, 188, 156, 0.7));
+        }
+
+        .node-dot.type-hexagon::after {
+            display: none;
+        }
+
+        /* 节点类型 6: 月亮型 - 夜晚/梦境 */
+        .node-dot.type-moon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: transparent;
+            box-shadow: inset -8px -2px 0 2px #3498db;
+            border: none;
+        }
+
+        .node-dot.type-moon:hover {
+            transform: scale(1.3) rotate(-20deg);
+            filter: drop-shadow(0 0 15px rgba(52, 152, 219, 0.6));
+        }
+
+        .node-dot.type-moon::after {
+            display: none;
+        }
+
+        /* 节点类型 7: 花朵型 - 春天/美好 */
+        .node-dot.type-flower {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            clip-path: polygon(50% 0%, 80% 10%, 100% 35%, 100% 70%, 80% 90%, 50% 100%, 20% 90%, 0% 70%, 0% 35%, 20% 10%);
+            border: none;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.4);
+        }
+
+        .node-dot.type-flower:hover {
+            transform: scale(1.3) rotate(45deg);
+            filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.7));
+        }
+
+        .node-dot.type-flower::after {
+            width: 8px;
+            height: 8px;
+            background: #ffd700;
+            border-radius: 50%;
+            display: block;
+        }
+
+        /* 节点类型 8: 闪电型 - 灵感/突破 */
+        .node-dot.type-lightning {
+            width: 20px;
+            height: 24px;
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            clip-path: polygon(60% 0%, 100% 0%, 60% 40%, 80% 40%, 20% 100%, 40% 40%, 20% 40%, 40% 0%);
+            border: none;
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.5);
+        }
+
+        .node-dot.type-lightning:hover {
+            transform: scale(1.4);
+            filter: drop-shadow(0 0 25px rgba(241, 196, 15, 0.9));
+            animation: flash 0.5s ease-in-out infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .node-dot.type-lightning::after {
+            display: none;
+        }
+
+        /* 节点内容卡片 */
+        .node-content {
+            flex: 1;
+            max-width: calc(50% - 30px);
+        }
+
+        .node-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 14px 18px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-light);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 90px;
+        }
+
+        .node-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(139, 115, 85, 0.18);
+        }
+
+        .node-card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .node-card-thoughts {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .node-card-image {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-top: 8px;
+        }
+
+        /* 时间线节点中的图片缩略图 - 只显示第一张 */
+        .node-thumbnail {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            object-fit: cover;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--border-light);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .node-thumbnail:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(212, 132, 124, 0.3);
+        }
+
+        /* 带图片的节点卡片布局 */
+        .node-card.with-image {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .node-card.with-image .node-text-content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 多张图片标记 */
+        .image-count-badge {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            background: var(--accent-rose);
+            color: white;
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .node-thumbnail-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        /* 节点时间 */
+        .node-time {
+            flex: 1;
+            max-width: calc(50% - 30px);
+        }
+
+        .time-label {
+            font-family: var(--font-hand);
+            font-size: 1.4rem;
+            color: var(--accent-rose);
+            line-height: 1;
+        }
+
+        .time-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state .empty-text {
+            font-family: var(--font-hand);
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+
+        /* ==================== 底部添加按钮 ==================== */
+        .add-button-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+
+        .add-button {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-rose), var(--accent-rose-light));
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 6px 25px rgba(212, 132, 124, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(212, 132, 124, 0.5);
+        }
+
+        .add-button:active {
+            transform: scale(0.95);
+        }
+
+        .add-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .add-button:hover::before {
+            left: 100%;
+        }
+
+        /* 按钮脉冲动画 */
+        .add-button::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-rose-light);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 0; }
+        }
+
+        /* ==================== 详情弹窗 ==================== */
+        .detail-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        .detail-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .detail-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 28px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-light);
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .detail-modal.active .detail-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .detail-date {
+            font-family: var(--font-hand);
+            font-size: 1.6rem;
+            color: var(--accent-rose);
+        }
+
+        .detail-time {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .detail-close {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(212, 132, 124, 0.1);
+            color: var(--accent-rose);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-close:hover {
+            background: var(--accent-rose);
+            color: white;
+        }
+
+        .detail-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .detail-image {
+            width: 100%;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 详情弹窗中的图片网格 */
+        .detail-images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .detail-image-item {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .detail-image-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: var(--accent-rose-light);
+        }
+
+        .detail-thoughts {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            position: relative;
+            padding-left: 16px;
+            border-left: 2px solid var(--accent-gold-light);
+        }
+
+        .detail-thoughts::before {
+            content: '"';
+            position: absolute;
+            left: -4px;
+            top: -8px;
+            font-family: var(--font-hand);
+            font-size: 2rem;
+            color: var(--accent-rose-light);
+            opacity: 0.5;
+        }
+
+        /* ==================== 图片查看模态框 ==================== */
+        .image-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .image-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .image-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .image-modal.active img {
+            transform: scale(1);
+        }
+
+        .image-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ==================== 提示消息 ==================== */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--accent-rose), var(--accent-rose-light));
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            box-shadow: var(--shadow-glow);
+            z-index: 1002;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* ==================== 响应式适配 ==================== */
+        @media (max-width: 480px) {
+            .header-title {
+                font-size: 1.8rem;
+                letter-spacing: 6px;
+            }
+
+            .node-card {
+                padding: 10px 14px;
+            }
+
+            .node-card-title {
+                font-size: 0.85rem;
+            }
+
+            .time-label {
+                font-size: 1.2rem;
+            }
+
+            .timeline-node:nth-child(odd) .node-content,
+            .timeline-node:nth-child(even) .node-content {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+
+            .timeline-node:nth-child(odd) .node-time,
+            .timeline-node:nth-child(even) .node-time {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+
+            /* 移动端图片缩略图适配 */
+            .node-thumbnail {
+                width: 50px;
+                height: 50px;
+                border-radius: 8px;
+            }
+
+            .node-card.with-image {
+                gap: 8px;
+            }
+        }
+
+        /* ==================== 滚动条美化 ==================== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-rose-light);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-rose);
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="app-container">
+        <!-- 顶部标题 -->
+        <header class="header">
+            <h1 class="header-title">时光手札</h1>
+            <p class="header-subtitle">Record every precious moment</p>
+        </header>
+
+        <!-- 时间线主轴区域 -->
+        <section class="timeline-main">
+            <div class="timeline-vertical" id="timelineVertical">
+                <!-- 时间线节点将动态插入这里 -->
+            </div>
+        </section>
+    </div>
+
+    <!-- 底部添加按钮 -->
+    <div class="add-button-container">
+        <button class="add-button" id="addButton" onclick="window.location.href='add.html'">
+            &#10010;
+        </button>
+    </div>
+
+    <!-- 详情弹窗 -->
+    <div class="detail-modal" id="detailModal">
+        <div class="detail-card">
+            <div class="detail-header">
+                <div>
+                    <div class="detail-date" id="detailDate"></div>
+                    <div class="detail-time" id="detailTime"></div>
+                </div>
+                <button class="detail-close" id="detailClose">&#10005;</button>
+            </div>
+            <div class="detail-title" id="detailTitle"></div>
+            <img class="detail-image" id="detailImage" style="display: none;" onclick="openImageModal(this.src)">
+            <div class="detail-thoughts" id="detailThoughts"></div>
+        </div>
+    </div>
+
+    <!-- 图片查看模态框 -->
+    <div class="image-modal" id="imageModal">
+        <button class="image-modal-close" id="imageModalClose">&#10005;</button>
+        <img src="" alt="查看图片" id="modalImage">
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ==================== 数据管理 ====================
+        const API_BASE = '';
+
+        /**
+         * 从服务器获取所有记录数据
+         * @returns {Promise<Array>} 按时间倒序排列的记录数组
+         */
+        async function getAllRecords() {
+            try {
+                const response = await fetch(`${API_BASE}/api/data`);
+                if (!response.ok) throw new Error('获取数据失败');
+                return await response.json();
+            } catch (e) {
+                console.error('读取数据失败:', e);
+                showToast('读取数据失败，请检查服务器');
+                return [];
+            }
+        }
+
+        // ==================== DOM 元素 ====================
+        const timelineVertical = document.getElementById('timelineVertical');
+        const detailModal = document.getElementById('detailModal');
+        const detailDate = document.getElementById('detailDate');
+        const detailTime = document.getElementById('detailTime');
+        const detailTitle = document.getElementById('detailTitle');
+        const detailImage = document.getElementById('detailImage');
+        const detailThoughts = document.getElementById('detailThoughts');
+        const detailClose = document.getElementById('detailClose');
+        const imageModal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const imageModalClose = document.getElementById('imageModalClose');
+        const toast = document.getElementById('toast');
+
+        // ==================== 初始化 ====================
+        loadTimelineData();
+
+        // ==================== 事件监听 ====================
+        detailClose.addEventListener('click', closeDetailModal);
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) closeDetailModal();
+        });
+
+        imageModalClose.addEventListener('click', closeImageModal);
+        imageModal.addEventListener('click', (e) => {
+            if (e.target === imageModal) closeImageModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDetailModal();
+                closeImageModal();
+            }
+        });
+
+        // ==================== 函数定义 ====================
+
+        /**
+         * 加载时间线数据
+         */
+        async function loadTimelineData() {
+            let records = await getAllRecords();
+
+            if (records.length === 0) {
+                timelineVertical.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">&#127775;</div>
+                        <div class="empty-text">还没有记录，点击 + 号添加第一个瞬间吧...</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 按时间升序排列（时间早的排在前面，时间晚的排在后面）
+            records.sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+
+            timelineVertical.innerHTML = '';
+
+            // 由于flex-direction: column-reverse，数组前面的（时间早的）会显示在时间线下方
+            records.forEach((record, index) => {
+                const node = createTimelineNode(record, index);
+                timelineVertical.appendChild(node);
+            });
+        }
+
+        /**
+         * 获取节点类型类名
+         * 优先使用记录中保存的uiType，如果没有则根据索引循环分配
+         * @param {Object} record 记录数据
+         * @param {number} index 索引
+         * @returns {string} 节点类型类名
+         */
+        function getNodeType(record, index) {
+            // 如果记录中指定了UI类型，使用指定的类型
+            if (record.uiType) {
+                return record.uiType;
+            }
+
+            // 否则根据索引循环分配类型
+            const NODE_TYPES = [
+                '',              // 0: 默认圆形
+                'type-diamond',  // 1: 钻石型 - 重要事件
+                'type-star',     // 2: 星型 - 特别时刻
+                'type-heart',    // 3: 心型 - 浪漫时刻
+                'type-square',   // 4: 方形 - 里程碑
+                'type-hexagon',  // 5: 六边形 - 旅行/探索
+                'type-moon',     // 6: 月亮型 - 夜晚/梦境
+                'type-flower',   // 7: 花朵型 - 春天/美好
+                'type-lightning' // 8: 闪电型 - 灵感/突破
+            ];
+            return NODE_TYPES[index % NODE_TYPES.length];
+        }
+
+        /**
+         * 创建时间线节点
+         * @param {Object} record 记录数据
+         * @param {number} index 索引
+         * @returns {HTMLElement} 节点元素
+         */
+        function createTimelineNode(record, index) {
+            const date = new Date(record.datetime);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = date.getMonth() + 1;
+            const year = date.getFullYear();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+
+            const node = document.createElement('div');
+            node.className = 'timeline-node';
+            node.style.animationDelay = `${index * 0.1}s`;
+
+            // 构建图片HTML（只显示第一张图片）
+            let imageHtml = '';
+            const images = record.images || (record.image ? [record.image] : []);
+            if (images.length > 0) {
+                const firstImage = images[0];
+                const imageCount = images.length;
+
+                imageHtml = `
+                    <div class="node-thumbnail-wrapper">
+                        <img src="${firstImage}" class="node-thumbnail" alt="图片" onclick="event.stopPropagation(); openImageModal('${firstImage}')">
+                        ${imageCount > 1 ? `<span class="image-count-badge">${imageCount}</span>` : ''}
+                    </div>
+                `;
+            }
+
+            // 判断是否需要带图片的卡片样式
+            const cardClass = images.length > 0 ? 'node-card with-image' : 'node-card';
+
+            // 获取节点类型类名
+            const nodeTypeClass = getNodeType(record, index);
+
+            node.innerHTML = `
+                <div class="node-content">
+                    <div class="${cardClass}" onclick="openDetail(${record.id})">
+                        <div class="node-text-content">
+                            <div class="node-card-title">${escapeHtml(record.event)}</div>
+                            ${record.thoughts ? `<div class="node-card-thoughts">${escapeHtml(record.thoughts)}</div>` : ''}
+                        </div>
+                        ${imageHtml}
+                    </div>
+                </div>
+                <div class="node-dot ${nodeTypeClass}" onclick="openDetail(${record.id})"></div>
+                <div class="node-time">
+                    <div class="time-label">${day}</div>
+                    <div class="time-date">${year}.${month} ${hours}:${minutes}</div>
+                </div>
+            `;
+
+            return node;
+        }
+
+        /**
+         * 打开详情弹窗
+         * @param {number} id 记录ID
+         */
+        window.openDetail = async function(id) {
+            const records = await getAllRecords();
+            const record = records.find(r => r.id === id);
+            if (!record) return;
+
+            const date = new Date(record.datetime);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = date.getMonth() + 1;
+            const year = date.getFullYear();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+
+            detailDate.textContent = `${day}日`;
+            detailTime.textContent = `${year}年${month}月 ${hours}:${minutes}`;
+            detailTitle.textContent = record.event;
+
+            // 处理多张图片显示
+            const images = record.images || (record.image ? [record.image] : []);
+            if (images.length > 0) {
+                let imagesHtml = '<div class="detail-images-grid">';
+                images.forEach((img, idx) => {
+                    imagesHtml += `<img src="${img}" class="detail-image-item" alt="图片${idx + 1}" onclick="openImageModal('${img}')">`;
+                });
+                imagesHtml += '</div>';
+                detailImage.outerHTML = imagesHtml;
+            } else {
+                detailImage.style.display = 'none';
+            }
+
+            if (record.thoughts) {
+                detailThoughts.textContent = record.thoughts;
+                detailThoughts.style.display = 'block';
+            } else {
+                detailThoughts.style.display = 'none';
+            }
+
+            detailModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+
+        /**
+         * 关闭详情弹窗
+         */
+        function closeDetailModal() {
+            detailModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        /**
+         * 打开图片模态框
+         * @param {string} src 图片地址
+         */
+        window.openImageModal = function(src) {
+            modalImage.src = src;
+            imageModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+
+        /**
+         * 关闭图片模态框
+         */
+        function closeImageModal() {
+            imageModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        /**
+         * HTML转义
+         * @param {string} text 原始文本
+         * @returns {string} 转义后的文本
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * 显示提示消息
+         * @param {string} message 消息内容
+         */
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // 页面可见性变化时刷新数据
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                loadTimelineData();
+            }
+        });
+    </script>
+</body>
+</html>
