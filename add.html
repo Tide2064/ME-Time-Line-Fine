@@ -1032,17 +1032,30 @@
                 return;
             }
 
+            // 显示保存中提示
+            showToast('正在处理图片...');
+
+            // 将图片文件转换为Base64
+            const imageBase64Array = [];
+            for (const file of currentImageFiles) {
+                try {
+                    const base64 = await fileToBase64(file);
+                    imageBase64Array.push(base64);
+                } catch (e) {
+                    console.error('图片转换失败:', e);
+                }
+            }
+
             const record = {
                 id: Date.now(),
                 datetime: datetime,
                 event: event,
-                images: currentImagesData,
+                images: imageBase64Array,
                 thoughts: thoughts,
                 uiType: selectedUIType,
                 createdAt: new Date().toISOString()
             };
 
-            // 显示保存中提示
             showToast('正在保存...');
 
             // 保存到服务器
