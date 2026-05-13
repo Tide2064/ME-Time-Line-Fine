@@ -1008,7 +1008,7 @@
          */
         async function getAllRecords() {
             try {
-                const response = await fetch(`${API_BASE}/api/data`);
+                const response = await fetch(`data`);
                 if (!response.ok) throw new Error('获取数据失败');
                 return await response.json();
             } catch (e) {
